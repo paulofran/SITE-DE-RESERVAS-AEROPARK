@@ -1,0 +1,183 @@
+#root {
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  input, select, textarea, button {
+    font-size: 16px !important; /* Prevents iOS zoom on focus */
+  }
+  
+  /* Make dialogs and popovers better on mobile */
+  [role="dialog"] {
+    padding: 16px !important;
+  }
+  
+  .rdp-caption {
+    font-size: 14px !important;
+  }
+  
+  .rdp-nav button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+.aeropark-logo {
+  height: 20px;
+  width: auto;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .aeropark-logo {
+    height: 24px;
+  }
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+/* Mobile-friendly improvements */
+.responsive-container {
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 640px) {
+  .responsive-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .responsive-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Touch-friendly buttons for mobile */
+.touch-button {
+  min-height: 44px; /* Minimum touch target size */
+}
+
+/* Add smooth scrolling to the page */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Prevent horizontal overflow on mobile */
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Improve form elements on mobile */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* Ensure time inputs are clickable */
+input[type="time"] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Adiciona suporte adequado para o placeholder em inputs de hora */
+input[type="time"]::-webkit-datetime-edit-text { 
+  opacity: 0;
+}
+
+input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  color: transparent; /* Esconde o texto padrão --:-- */
+}
+
+input[type="time"]:not([value=""])::-webkit-datetime-edit-fields-wrapper {
+  color: inherit; /* Restaura a cor do texto quando o campo tiver um valor */
+}
+
+input[type="time"]:focus::-webkit-datetime-edit-fields-wrapper {
+  color: inherit; /* Restaura a cor do texto quando o campo estiver em foco */
+}
+
+input[type="time"]::placeholder {
+  opacity: 1;
+  color: var(--foreground-muted, #6c757d);
+}
+
+/* Make the calendar in dialogs interactive */
+.rdp {
+  touch-action: manipulation;
+}
+
+.rdp-day, .rdp-nav_button {
+  height: 40px !important;
+  width: 40px !important;
+  font-size: 16px !important;
+}
+
+/* Melhorar a exibição do placeholder nos inputs de hora */
+input[type="time"][data-placeholder-visible="true"] {
+  position: relative;
+}
+
+input[type="time"][data-placeholder-visible="true"]::before {
+  content: attr(placeholder);
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--foreground-muted, #6c757d);
+  pointer-events: none;
+}
+
+/* Esconde o texto padrão --:-- em inputs vazios */
+input[type="time"]:not([value])::-webkit-datetime-edit {
+  color: transparent;
+}
+
+/* Ajusta a cor do texto quando o input tem valor */
+input[type="time"]:not([value=""])::-webkit-datetime-edit {
+  color: inherit;
+}
