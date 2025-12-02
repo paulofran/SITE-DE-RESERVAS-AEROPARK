@@ -12,6 +12,25 @@ dist
 dist-ssr
 *.local
 
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# Test files with sensitive data
+test-*.js
+teste-*.js
+verificar-*.js
+test-*.ts
+
+# Documentation with sensitive data
+CORRECOES_*.md
+INSTRUCOES_*.md
+SISTEMA_*.md
+ESTRUTURA_*.md
+IMPLEMENTACAO_*.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

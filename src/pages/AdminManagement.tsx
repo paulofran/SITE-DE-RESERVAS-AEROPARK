@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { LogOut, CalendarRange, DollarSign, CalendarClock } from "lucide-react";
+import { LogOut, CalendarRange, DollarSign, CalendarClock, Wifi } from "lucide-react";
 import BlockedPeriodsModal from "@/components/BlockedPeriodsModal";
 import PriceAdjustmentPanel from "@/components/PriceAdjustmentPanel";
 import { fetchPrices } from "@/utils/parkingCalculator";
 import { supabase } from "@/integrations/supabase/client";
 import { DatabaseConnectionTest } from "@/components/DatabaseConnectionTest";
+import DatabaseStatusPanel from "@/components/DatabaseStatusPanel";
+import { diagnoseConnectivity } from "@/utils/connectivityTest";
+
+
 
 const AdminManagement = () => {
   const { isAuthenticated, logout } = useAuth();
@@ -49,6 +53,15 @@ const AdminManagement = () => {
     navigate("/");
   };
 
+  const handleConnectivityTest = async () => {
+    console.log('🔍 Iniciando diagnóstico de conectividade...');
+    await diagnoseConnectivity();
+  };
+
+
+
+
+
   if (!isAuthenticated || !isAdmin) {
     return null;
   }
@@ -64,6 +77,8 @@ const AdminManagement = () => {
       </div>
 
       <DatabaseConnectionTest />
+      
+      <DatabaseStatusPanel className="mt-8" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
         <Button
@@ -91,6 +106,19 @@ const AdminManagement = () => {
             Administração Avançada de Períodos Bloqueados
           </Link>
         </Button>
+
+        <Button
+          className="p-8 text-lg"
+          onClick={handleConnectivityTest}
+          variant="outline"
+        >
+          <Wifi className="mr-2 h-6 w-6" />
+          Testar Conectividade
+        </Button>
+
+
+
+
       </div>
 
       {showBlockedPeriodsModal && (

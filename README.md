@@ -1,8 +1,129 @@
-# AeroPark Confins - Sistema de Reservas
+# SITE DE RESERVAS AEROPARK
+
+Sistema de reservas online para estacionamento AeroPark Confins.
+
+## 🚀 Funcionalidades
+
+- ✅ Sistema de reservas com cálculo automático de preços
+- ✅ Geração de QR Code para acesso ao estacionamento
+- ✅ Integração com Supabase (banco de dados)
+- ✅ Envio de e-mails de confirmação via EmailJS
+- ✅ Painel administrativo para gestão
+- ✅ Sistema de preços dinâmicos (diário/semanal)
+- ✅ Serviços opcionais (lavagem de veículos)
+- ✅ Bloqueio de períodos para manutenção
+- ✅ Design responsivo para mobile
+
+## 📋 Pré-requisitos
+
+- Node.js 18+ ou Bun
+- Conta Supabase (gratuita)
+- Conta EmailJS (gratuita)
+
+## 🔧 Configuração
+
+### 1. Clone o repositório
+
+```bash
+git clone https://github.com/seu-usuario/SITE-DE-RESERVAS-AEROPARK.git
+cd SITE-DE-RESERVAS-AEROPARK
+```
+
+### 2. Instale as dependências
+
+```bash
+npm install
+# ou
+bun install
+```
+
+### 3. Configure as variáveis de ambiente
+
+Copie o arquivo `.env.example` para `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais:
+
+```env
+# Supabase
+VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-anon-aqui
+
+# EmailJS
+VITE_EMAILJS_SERVICE_ID=seu-service-id
+VITE_EMAILJS_TEMPLATE_ID_COMPANY=template-empresa
+VITE_EMAILJS_TEMPLATE_ID_CLIENT=template-cliente
+VITE_EMAILJS_PUBLIC_KEY=sua-public-key
+```
+
+## 🚀 Como Executar
+
+### Desenvolvimento
+
+```bash
+npm run dev
+# ou
+bun run dev
+```
+
+O site estará disponível em `http://localhost:5173`
+
+## 🗂️ Estrutura do Projeto
+
+```
+src/
+├── components/        # Componentes React
+├── pages/            # Páginas da aplicação
+├── utils/            # Funções utilitárias
+├── integrations/     # Integrações (Supabase)
+└── config/           # Configurações
+
+supabase/
+└── migrations/       # Migrations do banco de dados
+```
+
+## 🔒 Segurança
+
+⚠️ **IMPORTANTE**: Nunca commite arquivos com credenciais reais!
+
+- Arquivos `.env` são ignorados pelo Git
+- Use `.env.example` como template
+- Service role keys devem ser usadas apenas no backend
+
+## 📱 Sistema de Cálculo de Preços
+
+### Tipos de Vaga
+
+- **Galpão**: Vaga coberta e protegida
+- **Coberta**: Vaga com cobertura
+- **Descoberta**: Vaga ao ar livre
+
+### Regras de Preço
+
+- **Diária**: Preço para estadias < 7 dias
+- **Semanal**: Preço promocional para 7+ dias
+- **Taxa mínima**: R$ 30,00 para < 2 dias
+- **Horas extras**: R$ 2,00/hora (máx 12h, depois vira diária completa)
+
+### Serviços Opcionais
+
+- Lavagem externa: R$ 30,00
+- Lavagem completa: R$ 60,00
+
+## 🛠️ Tecnologias
+
+- **Frontend**: React + TypeScript + Vite
+- **UI**: Tailwind CSS + shadcn/ui
+- **Backend**: Supabase (PostgreSQL + RLS)
+- **E-mail**: EmailJS
+- **QR Code**: qrcode.react
 
 ## Sobre o Projeto
 
-O AeroPark Confins é um sistema de reservas para estacionamento de veículos, oferecendo diferentes tipos de vagas (galpão, coberta, descoberta) e serviços opcionais de lavagem.
+O AeroPark Confins é um sistema completo de reservas para estacionamento de veículos.
 
 ## Melhorias Implementadas
 

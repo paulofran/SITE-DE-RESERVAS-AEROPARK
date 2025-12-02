@@ -16,6 +16,7 @@ import { isDateBlocked, BlockedPeriod, getBlockedPeriods } from "@/utils/blocked
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { TimeInput } from "@/components/ui/TimeInput";
+import { toBrasiliaTime, combineDateAndTime } from "@/utils/timezone";
 
 interface Vehicle {
   id: string;
@@ -37,11 +38,11 @@ const ReservationForm = () => {
   const BTN_BACK_ID = "btn_back_reservation";
   const BTN_FINALIZE_ID = "btn_finalize_reservation";
   const BTN_ADD_VEHICLE_ID = "btn_add_vehicle";
-  
+
   // IDs para botões de seleção
   const BTN_SPOT_PREFIX = "btn_spot_";
   const BTN_WASH_PREFIX = "btn_wash_";
-  
+
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
   const [startTime, setStartTime] = useState<string>("");
@@ -70,7 +71,7 @@ const ReservationForm = () => {
         console.log('Carregando preços no ReservationForm...');
         await fetchPrices();
         const currentPrices = getCurrentPrices();
-        
+
         setSpotOptions([
           { id: 'galpao', title: 'Galpão', price: currentPrices.galpao.daily },
           { id: 'coberta', title: 'Coberta', price: currentPrices.coberta.daily },
@@ -82,7 +83,7 @@ const ReservationForm = () => {
         // Manter os preços padrão em caso de erro
       }
     };
-    
+
     loadPrices();
   }, []);
 
@@ -109,21 +110,17 @@ const ReservationForm = () => {
   // Calcular o preço usando useMemo para evitar recálculos desnecessários
   const price = useMemo(() => {
     if (!startDate || !endDate || !selectedSpot || !endTime) return null;
-    
+
     try {
-      const startDateTime = new Date(startDate);
-      const [startHours, startMinutes] = startTime.split(":").map(Number);
-      startDateTime.setHours(startHours, startMinutes);
-      
-      const endDateTime = new Date(endDate);
-      const [endHours, endMinutes] = endTime.split(":").map(Number);
-      endDateTime.setHours(endHours, endMinutes);
-      
+      // Usar funções de timezone para garantir horário correto de Brasília
+      const startDateTime = combineDateAndTime(startDate, startTime);
+      const endDateTime = combineDateAndTime(endDate, endTime);
+
       if (endDateTime <= startDateTime) {
         console.error('A data final deve ser posterior à data inicial');
         return null;
       }
-      
+
       const washTypeForCalculation = selectedWash === 'none' ? undefined : selectedWash;
       const calculatedPrice = calculateParkingPrice(startDateTime, endDateTime, selectedSpot, washTypeForCalculation);
       console.log('Preço calculado:', calculatedPrice);
@@ -149,7 +146,7 @@ const ReservationForm = () => {
 
   const updateVehicle = (id: string, field: keyof Omit<Vehicle, 'id'>, value: string) => {
     setVehicles(
-      vehicles.map(vehicle => 
+      vehicles.map(vehicle =>
         vehicle.id === id ? { ...vehicle, [field]: value } : vehicle
       )
     );
@@ -160,7 +157,7 @@ const ReservationForm = () => {
     const value = e.target.value;
     // Remove qualquer caractere que não seja número
     const numbersOnly = value.replace(/\D/g, '');
-    
+
     // Limita o tamanho para não ultrapassar 11 dígitos (considerando DDD)
     if (numbersOnly.length <= 11) {
       setPhone(numbersOnly);
@@ -170,7 +167,7 @@ const ReservationForm = () => {
   // Formata o telefone para exibição
   const formatPhoneForDisplay = (phone: string) => {
     if (!phone) return '';
-    
+
     // Format: (XX) XXXXX-XXXX ou (XX) XXXX-XXXX
     if (phone.length === 11) {
       // Celular: (XX) XXXXX-XXXX
@@ -179,7 +176,7 @@ const ReservationForm = () => {
       // Fixo: (XX) XXXX-XXXX
       return `(${phone.substring(0, 2)}) ${phone.substring(2, 6)}-${phone.substring(6)}`;
     }
-    
+
     return phone;
   };
 
@@ -188,12 +185,12 @@ const ReservationForm = () => {
       toast.error("Por favor, informe seu nome");
       return false;
     }
-    
+
     if (!email) {
       toast.error("Por favor, informe seu email");
       return false;
     }
-    
+
     if (!phone) {
       toast.error("Por favor, informe seu telefone");
       return false;
@@ -208,16 +205,16 @@ const ReservationForm = () => {
       toast.error("O telefone deve ter 10 ou 11 números (incluindo DDD)");
       return false;
     }
-    
+
     const hasValidVehicle = vehicles.some(
       v => v.plate && v.brand && v.model && v.color
     );
-    
+
     if (!hasValidVehicle) {
       toast.error("Por favor, preencha os dados de pelo menos um veículo");
       return false;
     }
-    
+
     return true;
   };
 
@@ -232,10 +229,8 @@ const ReservationForm = () => {
 
   const handleEndDateChange = async (date: Date | undefined) => {
     if (date) {
-      const isBlocked = await checkDateBlocked(date, endTime);
-      if (!isBlocked) {
-        setEndDate(date);
-      }
+      // Não verifica bloqueio para data de saída
+      setEndDate(date);
     }
   };
 
@@ -249,42 +244,59 @@ const ReservationForm = () => {
 
   const handleEndTimeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTime = e.target.value;
-    const isBlocked = await checkDateBlocked(endDate, newTime);
-    if (!isBlocked) {
-      setEndTime(newTime);
-    }
+    // Não verifica bloqueio para hora de saída
+    setEndTime(newTime);
   };
 
+  // Função para verificar se uma data está bloqueada (somente para data/hora de entrada)
   const checkDateBlocked = async (date: Date | undefined, time: string): Promise<boolean> => {
     if (!date) return false;
-    
-    console.log('Verificando se a data está bloqueada:', {
-      data: date.toISOString(),
-      hora: time
-    });
-    
-    const blockedPeriod = await isDateBlocked(date, time);
-    if (blockedPeriod) {
-      console.log('Data bloqueada encontrada:', {
-        id: blockedPeriod.id,
-        motivo: blockedPeriod.reason,
-        dataInicio: blockedPeriod.startDate.toISOString(),
-        dataFim: blockedPeriod.endDate.toISOString()
+
+    try {
+      // Verificar se a data é válida
+      if (isNaN(date.getTime())) {
+        console.error('Data inválida detectada:', date);
+        return false;
+      }
+
+      // Verificar formato do time
+      if (!time || !time.includes(':')) {
+        console.warn('Formato de hora inválido:', time);
+        time = '00:00'; // Usar valor padrão
+      }
+
+      console.log('Verificando se a data está bloqueada:', {
+        data: date.toLocaleDateString('pt-BR'),
+        hora: time
       });
-      
-      setBlockedPeriodDetails(blockedPeriod);
-      setShowBlockedPeriodWarning(true);
-      return true;
+
+      const blockedPeriod = await isDateBlocked(date, time);
+      if (blockedPeriod) {
+        console.log('Data bloqueada encontrada:', {
+          id: blockedPeriod.id,
+          motivo: blockedPeriod.reason,
+          dataInicio: blockedPeriod.startDate instanceof Date ? blockedPeriod.startDate.toLocaleDateString('pt-BR') : 'Data inválida',
+          dataFim: blockedPeriod.endDate instanceof Date ? blockedPeriod.endDate.toLocaleDateString('pt-BR') : 'Data inválida'
+        });
+
+        setBlockedPeriodDetails(blockedPeriod);
+        setShowBlockedPeriodWarning(true);
+        return true;
+      }
+
+      console.log('Data não está bloqueada');
+      return false;
+    } catch (error) {
+      console.error('Erro ao verificar bloqueio de data:', error);
+      // Em caso de erro, permitimos o uso da data para não bloquear o usuário
+      return false;
     }
-    
-    console.log('Data não está bloqueada');
-    return false;
   };
 
   const handleFinishReservation = () => {
     if (!validateForm()) return;
     if (!price) return;
-    
+
     const reservationData = {
       id: uuidv4(),
       nome: userName,
@@ -305,7 +317,7 @@ const ReservationForm = () => {
       })),
       valor_total: price.totalPrice
     };
-    
+
     setShowConfirmationModal(true);
   };
 
@@ -327,7 +339,7 @@ const ReservationForm = () => {
                   <div className="flex gap-2">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <div 
+                        <div
                           className={cn(
                             "flex-1 flex items-center h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background cursor-pointer",
                             !startDate && "text-muted-foreground"
@@ -348,9 +360,9 @@ const ReservationForm = () => {
                         />
                       </PopoverContent>
                     </Popover>
-                    <TimeInput 
-                      value={startTime} 
-                      onChange={handleStartTimeChange} 
+                    <TimeInput
+                      value={startTime}
+                      onChange={handleStartTimeChange}
                       className="w-32"
                     />
                   </div>
@@ -363,7 +375,7 @@ const ReservationForm = () => {
                   <div className="flex gap-2">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <div 
+                        <div
                           className={cn(
                             "flex-1 flex items-center h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background cursor-pointer",
                             !endDate && "text-muted-foreground"
@@ -384,9 +396,9 @@ const ReservationForm = () => {
                         />
                       </PopoverContent>
                     </Popover>
-                    <TimeInput 
-                      value={endTime} 
-                      onChange={handleEndTimeChange} 
+                    <TimeInput
+                      value={endTime}
+                      onChange={handleEndTimeChange}
                       className="w-32"
                       required
                     />
@@ -452,8 +464,8 @@ const ReservationForm = () => {
                 <div className="space-y-4">
                   <div>
                     <Label>Nome Completo</Label>
-                    <Input 
-                      placeholder="Digite seu nome completo" 
+                    <Input
+                      placeholder="Digite seu nome completo"
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
                       required
@@ -461,9 +473,9 @@ const ReservationForm = () => {
                   </div>
                   <div>
                     <Label>Email</Label>
-                    <Input 
-                      type="email" 
-                      placeholder="Digite seu email" 
+                    <Input
+                      type="email"
+                      placeholder="Digite seu email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -471,8 +483,8 @@ const ReservationForm = () => {
                   </div>
                   <div>
                     <Label>Telefone</Label>
-                    <Input 
-                      placeholder="Digite apenas números (com DDD)" 
+                    <Input
+                      placeholder="Digite apenas números (com DDD)"
                       value={phone}
                       onChange={handlePhoneChange}
                       inputMode="numeric"
@@ -490,9 +502,9 @@ const ReservationForm = () => {
                 <h2 className="text-2xl font-semibold text-aeropark-text flex items-center justify-between">
                   <span>Dados do veículo</span>
                   {vehicles.length < 3 && (
-                    <Button 
-                      variant="outline" 
-                      className="text-aeropark-primary border-aeropark-primary hover:bg-aeropark-primary/10" 
+                    <Button
+                      variant="outline"
+                      className="text-aeropark-primary border-aeropark-primary hover:bg-aeropark-primary/10"
                       id={BTN_ADD_VEHICLE_ID}
                       onClick={addVehicle}
                     >
@@ -500,16 +512,16 @@ const ReservationForm = () => {
                     </Button>
                   )}
                 </h2>
-                
+
                 <div className="space-y-6">
                   {vehicles.map((vehicle, index) => (
                     <div key={vehicle.id} className="border p-4 rounded-lg space-y-4">
                       <div className="flex justify-between items-center">
                         <h3 className="font-medium">Veículo {index + 1}</h3>
                         {vehicles.length > 1 && (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => removeVehicle(vehicle.id)}
                             className="text-destructive hover:bg-destructive/10"
                           >
@@ -519,8 +531,8 @@ const ReservationForm = () => {
                       </div>
                       <div>
                         <Label>Placa</Label>
-                        <Input 
-                          placeholder="Digite a placa do veículo" 
+                        <Input
+                          placeholder="Digite a placa do veículo"
                           value={vehicle.plate}
                           onChange={(e) => updateVehicle(vehicle.id, 'plate', e.target.value)}
                         />
@@ -528,16 +540,16 @@ const ReservationForm = () => {
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <Label>Marca</Label>
-                          <Input 
-                            placeholder="Digite a marca" 
+                          <Input
+                            placeholder="Digite a marca"
                             value={vehicle.brand}
                             onChange={(e) => updateVehicle(vehicle.id, 'brand', e.target.value)}
                           />
                         </div>
                         <div>
                           <Label>Modelo</Label>
-                          <Input 
-                            placeholder="Digite o modelo" 
+                          <Input
+                            placeholder="Digite o modelo"
                             value={vehicle.model}
                             onChange={(e) => updateVehicle(vehicle.id, 'model', e.target.value)}
                           />
@@ -545,8 +557,8 @@ const ReservationForm = () => {
                       </div>
                       <div>
                         <Label>Cor</Label>
-                        <Input 
-                          placeholder="Digite a cor do veículo" 
+                        <Input
+                          placeholder="Digite a cor do veículo"
                           value={vehicle.color}
                           onChange={(e) => updateVehicle(vehicle.id, 'color', e.target.value)}
                         />
@@ -562,7 +574,7 @@ const ReservationForm = () => {
                     <DollarSign className="mr-2 h-5 w-5 text-aeropark-primary" />
                     Resumo da reserva
                   </h2>
-                  
+
                   <div className="space-y-5">
                     <div className="flex items-start gap-3">
                       <CalendarIcon className="h-5 w-5 text-aeropark-primary shrink-0 mt-0.5" />
@@ -573,7 +585,7 @@ const ReservationForm = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="flex items-start gap-3">
                       <Clock className="h-5 w-5 text-aeropark-primary shrink-0 mt-0.5" />
                       <div className="space-y-1 flex-1">
@@ -594,7 +606,7 @@ const ReservationForm = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="flex items-start gap-3">
                       <MapPin className="h-5 w-5 text-aeropark-primary shrink-0 mt-0.5" />
                       <div className="space-y-1 flex-1">
@@ -609,7 +621,7 @@ const ReservationForm = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     {selectedWash && (
                       <div className="flex items-start gap-3">
                         <Car className="h-5 w-5 text-aeropark-primary shrink-0 mt-0.5" />
@@ -626,7 +638,7 @@ const ReservationForm = () => {
                         </div>
                       </div>
                     )}
-                    
+
                     <div className="flex items-start gap-3">
                       <MapPin className="h-5 w-5 text-aeropark-primary shrink-0 mt-0.5" />
                       <div className="space-y-1 flex-1">
@@ -643,7 +655,7 @@ const ReservationForm = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="mt-6 pt-4 border-t border-aeropark-border">
                       <div className="flex justify-between text-lg font-bold">
                         <span>Total</span>
@@ -738,7 +750,7 @@ const ReservationForm = () => {
           </div>
         )}
       </div>
-      
+
       {showBlockedPeriodWarning && blockedPeriodDetails && (
         <BlockedPeriodWarningModal
           isOpen={showBlockedPeriodWarning}
@@ -746,7 +758,7 @@ const ReservationForm = () => {
           blockedPeriod={blockedPeriodDetails}
         />
       )}
-      
+
       {showConfirmationModal && price && (
         <ReservationConfirmationModal
           isOpen={showConfirmationModal}

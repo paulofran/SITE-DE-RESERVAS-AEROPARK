@@ -26,18 +26,30 @@ const ReservationQRCodeModal = ({
   // Constantes para IDs de botões
   const BTN_DOWNLOAD_ID = "btn_download_qrcode";
   const BTN_SHARE_ID = "btn_share_qrcode";
-  
+
   const [isDownloading, setIsDownloading] = useState(false);
   const qrCodeRef = useRef<HTMLDivElement>(null);
 
+  console.log("🔍 ReservationQRCodeModal renderizado");
+  console.log("isOpen:", isOpen);
+  console.log("reservation:", reservation);
+
   // Formata as datas para o QR code
-  const formatarDataHora = (data: string, hora: string) => {
+  const formatarDataHora = (data: string | Date, hora: string) => {
     try {
-      const [ano, mes, dia] = data.split('-').map(Number);
+      let dataStr: string;
+
+      if (data instanceof Date) {
+        dataStr = data.toISOString().split('T')[0];
+      } else {
+        dataStr = data;
+      }
+
+      const [ano, mes, dia] = dataStr.split('-').map(Number);
       const [hora24, minuto] = hora.split(':').map(Number);
-      
+
       const dataObj = new Date(ano, mes - 1, dia, hora24, minuto);
-      
+
       // Formato: DD/MM/YYYY às HH:MM
       return format(dataObj, "dd/MM/yyyy 'às' HH:mm");
     } catch (error) {
@@ -46,49 +58,41 @@ const ReservationQRCodeModal = ({
     }
   };
 
-  // Transforma os dados da reserva em uma string JSON para o QR code
-  const qrCodeData = JSON.stringify({
-    id: reservation?.id,
-    nome: reservation?.nome,
-    telefone: reservation?.telefone,
-    veiculo: reservation?.veiculos[0],
-    entrada: formatarDataHora(reservation?.data_entrada, reservation?.hora_entrada),
-    saida: formatarDataHora(reservation?.data_saida, reservation?.hora_saida),
-    tipo_vaga: reservation?.tipo_vaga,
-    status_veiculo: reservation?.status_veiculo,
-  });
+  // QR Code contém apenas o código da reserva para localização rápida
+  const qrCodeData = reservation?.codigo_reserva || reservation?.id || 'SEM-CODIGO';
 
   const handleDownloadQRCode = () => {
     if (!qrCodeRef.current) return;
-    
+
     setIsDownloading(true);
-    
+
     try {
       const svg = qrCodeRef.current.querySelector("svg");
       if (!svg) return;
-      
+
       const svgData = new XMLSerializer().serializeToString(svg);
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      
+
       const img = new Image();
       img.onload = () => {
         canvas.width = img.width;
         canvas.height = img.height;
         ctx?.drawImage(img, 0, 0);
-        
+
         const pngFile = canvas.toDataURL("image/png");
-        
+
         // Cria link para download
         const downloadLink = document.createElement("a");
-        downloadLink.download = `reserva-${reservation.id.substring(0, 6)}.png`;
+        const fileName = reservation?.codigo_reserva || reservation?.id?.substring(0, 6) || 'reserva';
+        downloadLink.download = `reserva-${fileName}.png`;
         downloadLink.href = pngFile;
         downloadLink.click();
-        
+
         setIsDownloading(false);
         toast.success("QR Code baixado com sucesso");
       };
-      
+
       img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
     } catch (error) {
       console.error("Erro ao baixar QR code:", error);
@@ -105,28 +109,28 @@ const ReservationQRCodeModal = ({
 
     try {
       if (!qrCodeRef.current) return;
-      
+
       const svg = qrCodeRef.current.querySelector("svg");
       if (!svg) return;
-      
+
       const svgData = new XMLSerializer().serializeToString(svg);
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      
+
       const img = new Image();
       img.onload = async () => {
         canvas.width = img.width;
         canvas.height = img.height;
         ctx?.drawImage(img, 0, 0);
-        
+
         canvas.toBlob(async (blob) => {
           if (!blob) {
             toast.error("Erro ao gerar imagem para compartilhamento");
             return;
           }
-          
+
           const file = new File([blob], `reserva-${reservation.id.substring(0, 6)}.png`, { type: 'image/png' });
-          
+
           try {
             await navigator.share({
               title: 'Reserva AeroPark',
@@ -155,7 +159,7 @@ const ReservationQRCodeModal = ({
           }
         }, 'image/png');
       };
-      
+
       img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
     } catch (error) {
       console.error("Erro ao compartilhar QR code:", error);
@@ -172,10 +176,10 @@ const ReservationQRCodeModal = ({
             Escaneie este QR code para acessar os detalhes da sua reserva
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="flex flex-col items-center justify-center p-4">
-          <div 
-            ref={qrCodeRef} 
+          <div
+            ref={qrCodeRef}
             className="bg-white p-4 rounded-lg shadow-sm"
           >
             <QRCodeSVG
@@ -191,19 +195,19 @@ const ReservationQRCodeModal = ({
               }}
             />
           </div>
-          
+
           <div className="text-center mt-3 mb-2">
-            <p className="text-sm font-medium">Reserva #{reservation?.id.substring(0, 6)}</p>
+            <p className="text-sm font-medium">Reserva #{reservation?.codigo_reserva || reservation?.id?.substring(0, 6) || 'N/A'}</p>
             <p className="text-xs text-gray-500">{reservation?.nome}</p>
             <div className="text-xs text-gray-600 mt-1">
               <p>Entrada: {formatarDataHora(reservation?.data_entrada, reservation?.hora_entrada)}</p>
               <p>Saída: {formatarDataHora(reservation?.data_saida, reservation?.hora_saida)}</p>
             </div>
           </div>
-          
+
           <div className="flex gap-3 mt-4 w-full">
-            <Button 
-              onClick={handleDownloadQRCode} 
+            <Button
+              onClick={handleDownloadQRCode}
               className="flex-1"
               disabled={isDownloading}
               id={BTN_DOWNLOAD_ID}
@@ -211,9 +215,9 @@ const ReservationQRCodeModal = ({
               <Download className="h-4 w-4 mr-2" />
               Baixar
             </Button>
-            <Button 
-              onClick={handleShareQRCode} 
-              variant="outline" 
+            <Button
+              onClick={handleShareQRCode}
+              variant="outline"
               className="flex-1"
               id={BTN_SHARE_ID}
             >
@@ -227,4 +231,5 @@ const ReservationQRCodeModal = ({
   );
 };
 
+export { ReservationQRCodeModal };
 export default ReservationQRCodeModal;

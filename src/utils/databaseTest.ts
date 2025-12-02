@@ -35,16 +35,16 @@ export const testDatabaseConnection = async () => {
       }
     }
 
-    // Teste 2: Verificar conexão com blocked_periods
+    // Teste 2: Verificar conexão com periodos_bloqueados
     const { data: blockedPeriods, error: blockedError } = await supabase
-      .from('blocked_periods')
+      .from('periodos_bloqueados')
       .select('*')
       .limit(1);
     
     if (blockedError) {
-      console.error('Erro ao acessar blocked_periods:', blockedError);
+      console.error('Erro ao acessar periodos_bloqueados:', blockedError);
     } else {
-      console.log('Conexão com blocked_periods OK!', blockedPeriods);
+      console.log('Conexão com periodos_bloqueados OK!', blockedPeriods);
     }
 
     return {

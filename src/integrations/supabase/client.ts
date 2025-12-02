@@ -3,8 +3,10 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
 // Configurações de conexão
-const SUPABASE_URL = "https://faxposghtljvvlyxhhfy.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZheHBvc2dodGxqdnZseXhoaGZ5Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc0MTgxMDA1MCwiZXhwIjoyMDU3Mzg2MDUwfQ.WuxlfX1SKWHS5jEJB1isPY8JFDkuI-yLZfThyDoQ63E";
+// IMPORTANT: Never commit real credentials to GitHub!
+// Use environment variables in production
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "YOUR_SUPABASE_ANON_KEY";
 const TIMEOUT = 60000; // 60 segundos
 
 // Import the supabase client like this:
@@ -14,36 +16,36 @@ const TIMEOUT = 60000; // 60 segundos
 export type CustomDatabase = Database & {
   public: {
     Tables: {
-      blocked_periods: {
+      periodos_bloqueados: {
         Row: {
           id: string
-          start_date: string
-          end_date: string
-          start_time: string
-          end_time: string
-          reason: string
-          created_at: string
-          updated_at: string
+          data_inicio: string
+          data_fim: string
+          hora_inicio: string
+          hora_fim: string
+          motivo: string
+          criado_em: string
+          atualizado_em: string
         }
         Insert: {
           id?: string
-          start_date: string
-          end_date: string
-          start_time: string
-          end_time: string
-          reason: string
-          created_at?: string
-          updated_at?: string
+          data_inicio: string
+          data_fim: string
+          hora_inicio: string
+          hora_fim: string
+          motivo: string
+          criado_em?: string
+          atualizado_em?: string
         }
         Update: {
           id?: string
-          start_date?: string
-          end_date?: string
-          start_time?: string
-          end_time?: string
-          reason?: string
-          created_at?: string
-          updated_at?: string
+          data_inicio?: string
+          data_fim?: string
+          hora_inicio?: string
+          hora_fim?: string
+          motivo?: string
+          criado_em?: string
+          atualizado_em?: string
         }
       }
       reservas: {
@@ -109,31 +111,9 @@ export type CustomDatabase = Database & {
   }
 }
 
-// Função personalizada para fetch com timeout
-const fetchWithTimeout = (url: string, options: RequestInit = {}) => {
-  // Cria um controller para abortar a requisição se demorar muito
-  const controller = new AbortController();
-  const { signal } = controller;
-  
-  // Configura o timeout
-  const timeoutId = setTimeout(() => {
-    controller.abort();
-  }, TIMEOUT);
-  
-  // Configura as opções do fetch
-  const fetchOptions = {
-    ...options,
-    signal,
-    keepalive: true,
-    mode: 'cors' as RequestMode,
-  };
-  
-  // Executa o fetch e limpa o timeout quando terminar
-  return fetch(url, fetchOptions)
-    .finally(() => clearTimeout(timeoutId));
-};
 
-// Configurações otimizadas do cliente Supabase para conexão estável
+
+// Cliente Supabase simplificado para evitar problemas de headers
 export const supabase = createClient<CustomDatabase>(
   SUPABASE_URL,
   SUPABASE_KEY,
@@ -143,22 +123,8 @@ export const supabase = createClient<CustomDatabase>(
       autoRefreshToken: true,
       detectSessionInUrl: false
     },
-    global: {
-      headers: {
-        'x-my-custom-header': 'aeropark-application',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
-      },
-      fetch: fetchWithTimeout
-    },
     db: {
       schema: 'public'
-    },
-    realtime: {
-      params: {
-        eventsPerSecond: 1, // Reduzido para diminuir a carga
-        heartbeat: 120 // Heartbeat a cada 2 minutos
-      }
     }
   }
 );

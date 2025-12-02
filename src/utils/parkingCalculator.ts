@@ -57,7 +57,7 @@ const savePricesToLocalStorage = (prices: Record<SpotType, PriceRates>) => {
     console.log('localStorage não disponível, ignorando salvamento de preços');
     return;
   }
-  
+
   try {
     localStorage.setItem(PRICES_STORAGE_KEY, JSON.stringify(prices));
     localStorage.setItem(PRICES_LAST_UPDATED_KEY, Date.now().toString());
@@ -73,20 +73,20 @@ const loadPricesFromLocalStorage = (): Record<SpotType, PriceRates> | null => {
     console.log('localStorage não disponível, ignorando carregamento de preços');
     return null;
   }
-  
+
   try {
     const pricesJson = localStorage.getItem(PRICES_STORAGE_KEY);
     const lastUpdated = localStorage.getItem(PRICES_LAST_UPDATED_KEY);
-    
+
     if (!pricesJson || !lastUpdated) return null;
-    
+
     // Verificar se o cache está expirado (mais de 7 dias)
     const lastUpdatedTime = parseInt(lastUpdated, 10);
     if (Date.now() - lastUpdatedTime > FALLBACK_CACHE_DURATION) {
       console.log('Cache de preços expirado');
       return null;
     }
-    
+
     const prices = JSON.parse(pricesJson);
     console.log('Preços carregados do localStorage, última atualização:', new Date(lastUpdatedTime).toLocaleString());
     return prices;
@@ -121,7 +121,7 @@ export const fetchPrices = async (): Promise<Record<SpotType, PriceRates>> => {
     console.log('Preços já foram carregados nesta sessão. Usando cache em memória.');
     return PRICES;
   }
-  
+
   // Tenta carregar do localStorage primeiro
   const cachedPrices = loadPricesFromLocalStorage();
   if (cachedPrices) {
@@ -129,60 +129,60 @@ export const fetchPrices = async (): Promise<Record<SpotType, PriceRates>> => {
     pricesAlreadyLoaded = true;
     return PRICES;
   }
-  
+
   console.log('Buscando preços do banco de dados...');
-  
+
   try {
     const { data, error } = await supabase
-      .from('parking_prices')
+      .from('precos_estacionamento')
       .select('*')
-      .order('updated_at', { ascending: false })
+      .order('atualizado_em', { ascending: false })
       .limit(1)
       .single();
-    
+
     if (error) {
       console.error('Erro ao buscar preços:', error);
-      
+
       // Log detalhado para diagnóstico
-      if (error.message?.includes('fetch') || 
-          error.message?.includes('timeout') || 
-          error.message?.includes('503') ||
-          error.message?.includes('connect error')) {
+      if (error.message?.includes('fetch') ||
+        error.message?.includes('timeout') ||
+        error.message?.includes('503') ||
+        error.message?.includes('connect error')) {
         console.warn('Problema de conexão com o servidor. Usando preços padrão.');
       } else {
         console.error('Erro desconhecido:', error.code, error.message);
       }
-      
+
       pricesAlreadyLoaded = true;
       return PRICES; // Retorna os preços padrão ou os últimos preços carregados
     }
-    
+
     if (data) {
       // Atualiza os preços com os valores do banco de dados
       PRICES = {
-        galpao: { 
-          daily: data.galpao_daily || DEFAULT_PRICES.galpao.daily, 
-          weekly: data.galpao_weekly || DEFAULT_PRICES.galpao.weekly 
+        galpao: {
+          daily: data.galpao_diario || DEFAULT_PRICES.galpao.daily,
+          weekly: data.galpao_semanal || DEFAULT_PRICES.galpao.weekly
         },
-        coberta: { 
-          daily: data.coberta_daily || DEFAULT_PRICES.coberta.daily, 
-          weekly: data.coberta_weekly || DEFAULT_PRICES.coberta.weekly 
+        coberta: {
+          daily: data.coberta_diario || DEFAULT_PRICES.coberta.daily,
+          weekly: data.coberta_semanal || DEFAULT_PRICES.coberta.weekly
         },
-        descoberta: { 
-          daily: data.descoberta_daily || DEFAULT_PRICES.descoberta.daily, 
-          weekly: data.descoberta_weekly || DEFAULT_PRICES.descoberta.weekly 
+        descoberta: {
+          daily: data.descoberta_diario || DEFAULT_PRICES.descoberta.daily,
+          weekly: data.descoberta_semanal || DEFAULT_PRICES.descoberta.weekly
         }
       };
-      
+
       console.log('Preços atualizados do banco de dados:', PRICES);
-      
+
       // Salva os preços atualizados no localStorage
       savePricesToLocalStorage(PRICES);
-      
+
       pricesAlreadyLoaded = true;
       return PRICES;
     }
-    
+
     console.log('Nenhum preço encontrado no banco de dados. Usando preços padrão.');
     pricesAlreadyLoaded = true;
     return PRICES;
@@ -206,25 +206,48 @@ export const getCurrentPrices = (): Record<SpotType, PriceRates> => {
 // Função para atualizar preços no painel admin
 export const updatePrices = async (newPrices: Record<SpotType, PriceRates>) => {
   try {
+    console.log('Atualizando preços no banco de dados...', newPrices);
+
     const { error } = await supabase
-      .from('parking_prices')
+      .from('precos_estacionamento')
       .insert({
-        galpao_daily: newPrices.galpao.daily,
-        galpao_weekly: newPrices.galpao.weekly,
-        coberta_daily: newPrices.coberta.daily,
-        coberta_weekly: newPrices.coberta.weekly,
-        descoberta_daily: newPrices.descoberta.daily,
-        descoberta_weekly: newPrices.descoberta.weekly
+        galpao_diario: newPrices.galpao.daily,
+        galpao_semanal: newPrices.galpao.weekly,
+        coberta_diario: newPrices.coberta.daily,
+        coberta_semanal: newPrices.coberta.weekly,
+        descoberta_diario: newPrices.descoberta.daily,
+        descoberta_semanal: newPrices.descoberta.weekly
       });
-    
-    if (error) throw error;
-    
+
+    if (error) {
+      console.error('Erro detalhado ao atualizar preços:', {
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint
+      });
+
+      // Registrar erro no localStorage para diagnóstico
+      saveError(error);
+
+      // Melhorar mensagem de erro
+      if (error.code === 'PGRST116' || error.code === '42P01' || error.message?.includes('does not exist')) {
+        const enhancedError = new Error(`Tabela 'precos_estacionamento' não encontrada no banco de dados. É necessário criar a tabela primeiro.`);
+        enhancedError.name = 'TableNotFoundError';
+        (enhancedError as any).code = error.code;
+        throw enhancedError;
+      }
+
+      throw error;
+    }
+
     // Atualiza cache, localStorage e preços padrão
     PRICES = { ...newPrices };
     pricesCache = newPrices;
     lastFetchTime = Date.now();
     savePricesToLocalStorage(newPrices);
-    
+
+    console.log('Preços atualizados com sucesso!', PRICES);
     return PRICES;
   } catch (error) {
     console.error('Erro ao atualizar preços:', error);
@@ -265,12 +288,7 @@ export const calculateParkingPrice = (
   // Adiciona cobrança de horas extras apenas se houver (que será menos que 12)
   if (extraHours > 0) {
     const extraHoursCharge = extraHours * HOUR_RATE;
-    // Se a cobrança de horas extras exceder a taxa diária, cobra um dia completo
-    if (extraHoursCharge >= rates.daily) {
-      basePrice += rates.daily;
-    } else {
-      basePrice += extraHoursCharge;
-    }
+    basePrice += extraHoursCharge;
   }
 
   // Aplica cobrança mínima se aplicável
