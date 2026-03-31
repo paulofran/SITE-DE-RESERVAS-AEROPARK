@@ -38,8 +38,8 @@ export let PRICES: Record<SpotType, PriceRates> = { ...DEFAULT_PRICES };
 
 // Preços de lavagem
 export const WASH_PRICES: Record<Exclude<WashType, 'none'>, number> = {
-  external: 30,
-  complete: 60
+  external: 40,
+  complete: 80
 };
 
 // Verifica se o localStorage está disponível (não disponível em Node.js)

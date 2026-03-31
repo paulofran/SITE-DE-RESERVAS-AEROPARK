@@ -101,18 +101,7 @@ export const sendReservationEmail = async (reservationData: any) => {
       empresa_telefone: "(31) 3333-4444"
     };
 
-    console.log("Enviando e-mail para a empresa com params:", templateParams);
-
-    // Envio do e-mail para a empresa (usando o formato do código fornecido)
-    const companyResponse = await emailjs.send(
-      emailJSConfig.serviceId,
-      emailJSConfig.templateId,
-      templateParams
-    );
-
-    console.log("✅ E-mail enviado com sucesso para a empresa!", companyResponse);
-
-    // Envio do e-mail para o cliente (usando o formato do código fornecido)
+    // Envio do e-mail de confirmação para o cliente
     const clientResponse = await emailjs.send(
       emailJSConfig.serviceId,
       emailJSConfig.clientTemplateId,
@@ -125,7 +114,7 @@ export const sendReservationEmail = async (reservationData: any) => {
     sentEmails.add(emailKey);
     console.log(`✅ E-mail marcado como enviado (total: ${sentEmails.size})`);
 
-    return { success: true, companyResponse, clientResponse };
+    return { success: true, clientResponse };
   } catch (error) {
     console.error("🚨 Erro ao enviar e-mail:", error);
     const errorMessage = error instanceof Error ? error.message : "Erro desconhecido ao enviar e-mail";

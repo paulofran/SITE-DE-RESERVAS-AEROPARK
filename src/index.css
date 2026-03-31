@@ -1,106 +1,203 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
+/* ── Tema claro (padrão) ─────────────────────────────────────────────────── */
+:root {
+  --bg-page:        #f4f6f9;
+  --bg-card:        #ffffff;
+  --bg-card-2:      #f9fafb;
+  --bg-input:       #ffffff;
+  --bg-muted:       #f1f3f7;
+  --bg-hover:       #f0f2f6;
+
+  --border-default: rgba(0,0,0,0.09);
+  --border-focus:   rgba(236,105,47,0.5);
+
+  --text-primary:   #111827;
+  --text-secondary: #4b5563;
+  --text-muted:     #9ca3af;
+  --text-placeholder: #c0c7d1;
+
+  --accent:         #EC692F;
+  --accent-light:   #ff8c5a;
+  --accent-bg:      rgba(236,105,47,0.08);
+  --accent-border:  rgba(236,105,47,0.25);
+
+  --shadow-card:    0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-card-hover: 0 2px 8px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.1);
+  --glow-accent:    0 0 0 3px rgba(236,105,47,0.12);
+
+  /* shadcn/ui tokens */
+  --background: 220 20% 96%;
+  --foreground: 220 15% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 15% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 15% 10%;
+  --primary: 22 83% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 15% 94%;
+  --secondary-foreground: 220 15% 20%;
+  --muted: 220 15% 94%;
+  --muted-foreground: 220 10% 46%;
+  --accent: 220 15% 94%;
+  --accent-foreground: 220 15% 20%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 15% 88%;
+  --input: 220 15% 88%;
+  --ring: 22 83% 55%;
+  --radius: 0.75rem;
+
+  --sidebar-background: 0 0% 98%;
+  --sidebar-foreground: 240 5.3% 26.1%;
+  --sidebar-primary: 240 5.9% 10%;
+  --sidebar-primary-foreground: 0 0% 98%;
+  --sidebar-accent: 240 4.8% 95.9%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 22 83% 55%;
+}
+
+/* ── Tema escuro (automático pelo sistema) ───────────────────────────────── */
+@media (prefers-color-scheme: dark) {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --bg-page:        #0b0e17;
+    --bg-card:        #10141f;
+    --bg-card-2:      #161b29;
+    --bg-input:       rgba(255,255,255,0.04);
+    --bg-muted:       rgba(255,255,255,0.03);
+    --bg-hover:       rgba(255,255,255,0.06);
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --border-default: rgba(255,255,255,0.08);
+    --border-focus:   rgba(236,105,47,0.5);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --text-primary:   #f0ece4;
+    --text-secondary: #8892a4;
+    --text-muted:     #6b7585;
+    --text-placeholder: #3d4455;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --accent:         #EC692F;
+    --accent-light:   #ff8c5a;
+    --accent-bg:      rgba(236,105,47,0.08);
+    --accent-border:  rgba(236,105,47,0.25);
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --shadow-card:    0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+    --shadow-card-hover: 0 8px 40px rgba(0,0,0,0.5);
+    --glow-accent:    0 0 0 3px rgba(236,105,47,0.08);
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* shadcn/ui tokens */
+    --background: 220 20% 7%;
+    --foreground: 40 20% 95%;
+    --card: 220 18% 10%;
+    --card-foreground: 40 20% 95%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 40 20% 95%;
+    --primary: 22 83% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 15% 14%;
+    --secondary-foreground: 40 20% 80%;
+    --muted: 220 15% 14%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 220 15% 18%;
+    --accent-foreground: 40 20% 90%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 15% 18%;
+    --input: 220 15% 16%;
+    --ring: 22 83% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-background: 220 20% 7%;
+    --sidebar-foreground: 40 20% 80%;
+    --sidebar-primary: 22 83% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 220 15% 14%;
+    --sidebar-accent-foreground: 40 20% 80%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 22 83% 55%;
   }
 }
 
+/* ── Base ────────────────────────────────────────────────────────────────── */
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
+
+  html { scroll-behavior: smooth; }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply antialiased;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
+}
 
-  .transition-all {
-    @apply duration-300 ease-in-out;
+/* ── Background radial glow (só no dark) ─────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(236,105,47,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 80%, rgba(236,105,47,0.04) 0%, transparent 50%);
   }
+}
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes float-up {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes scale-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+@keyframes runway-sequence {
+  0%   { opacity: 0.15; }
+  10%  { opacity: 0.9;  }
+  20%  { opacity: 0.15; }
+  100% { opacity: 0.15; }
+}
+@keyframes shimmer-slide {
+  0%   { left: -100%; }
+  100% { left: 200%;  }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(236,105,47,0.2); }
+  50%       { box-shadow: 0 0 40px rgba(236,105,47,0.45); }
+}
+
+.animate-float-up          { animation: float-up 0.5s ease-out both; }
+.animate-float-up-delay-1  { animation: float-up 0.5s ease-out 0.08s both; }
+.animate-float-up-delay-2  { animation: float-up 0.5s ease-out 0.16s both; }
+.animate-scale-in          { animation: scale-in 0.35s ease-out both; }
+
+/* ── Shimmer button ──────────────────────────────────────────────────────── */
+.btn-shimmer { position: relative; overflow: hidden; }
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -100%;
+  width: 50%; height: 200%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.18), transparent);
+  transform: skewX(-20deg);
+  transition: left 0s;
+  pointer-events: none;
+}
+.btn-shimmer:hover::after { animation: shimmer-slide 0.55s ease forwards; }
+
+/* ── Custom scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(236,105,47,0.35);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(236,105,47,0.6); }
+
+/* ── Calendar theming ────────────────────────────────────────────────────── */
+.rdp {
+  --rdp-cell-size: 36px !important;
+  --rdp-accent-color: #EC692F !important;
+  --rdp-background-color: rgba(236,105,47,0.1) !important;
+  color: var(--text-primary) !important;
 }
