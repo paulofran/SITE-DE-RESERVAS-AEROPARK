@@ -4,49 +4,41 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
+import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import Login from "./pages/Login";
-import AdminManagement from "./pages/AdminManagement";
-import AdminBlockedPeriods from "./components/AdminBlockedPeriods";
-import { useEffect } from "react";
-import { preloadAllData } from "./utils/preloadData";
 
-const queryClient = new QueryClient();
+// Rotas não-críticas carregadas sob demanda
+const Login              = lazy(() => import("./pages/Login"));
+const AdminManagement    = lazy(() => import("./pages/AdminManagement"));
+const AdminBlockedPeriods = lazy(() => import("./components/AdminBlockedPeriods"));
+const NotFound           = lazy(() => import("./pages/NotFound"));
 
-// Componente para pré-carregar dados
-const DataLoader = ({ children }: { children: React.ReactNode }) => {
-  useEffect(() => {
-    // Pré-carrega os dados quando o componente montar
-    preloadAllData().then(success => {
-      if (success) {
-        console.log('Dados pré-carregados com sucesso');
-      } else {
-        console.warn('Falha ao pré-carregar alguns dados');
-      }
-    });
-  }, []);
-
-  return <>{children}</>;
-};
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 min — evita refetch desnecessário
+      retry: 1,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
-        <DataLoader>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Suspense fallback={null}>
             <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/admin" element={<AdminManagement />} />
+              <Route path="/"                      element={<Index />} />
+              <Route path="/login"                 element={<Login />} />
+              <Route path="/admin"                 element={<AdminManagement />} />
               <Route path="/admin/blocked-periods" element={<AdminBlockedPeriods />} />
-              <Route path="*" element={<NotFound />} />
+              <Route path="*"                      element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </DataLoader>
+          </Suspense>
+        </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
